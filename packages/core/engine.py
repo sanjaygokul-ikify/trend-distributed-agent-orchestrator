@@ -27,6 +27,7 @@ class Engine:
             if agent.can_execute(task):
                 agent.assign_task(task)
                 logger.info(f"Task {task.id} assigned to agent {agent.id}")
+                task.agent_id = agent.id
                 break
         else:
             logger.warning(f"No agent found for task {task.id}")
@@ -40,18 +41,20 @@ class Engine:
     def execute_tasks(self):
         # Execute all assigned tasks
         for task in self.tasks:
-            agent = self.agents[task.agent_id]
+            agent = self.agents.get(task.agent_id)
             if agent:
                 agent.execute_task(task)
             else:
                 logger.error(f"Agent {task.agent_id} not found for task {task.id}")
+                raise AgentNotFoundError(task.agent_id)
 
     def report_progress(self):
         # Report progress of all tasks
         for task in self.tasks:
-            agent = self.agents[task.agent_id]
+            agent = self.agents.get(task.agent_id)
             if agent:
                 task.status = agent.get_task_status(task)
             else:
                 task.status = "failed"
+                logger.error(f"Agent {task.agent_id} not found for task {task.id}")
             logger.info(f"Task {task.id} status: {task.status}")
